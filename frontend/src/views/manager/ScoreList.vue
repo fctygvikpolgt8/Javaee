@@ -5,7 +5,7 @@ import { pageScore, deleteScore, publishScore } from '@/api/score'
 import { pageCompetition } from '@/api/competition'
 import { awardOptions } from '@/constants/score'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Download, Upload } from '@element-plus/icons-vue'
+import { Upload } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -186,6 +186,7 @@ onMounted(() => {
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link @click="handleEdit(row)">编辑</el-button>
+          <el-button type="success" link @click="handlePublish(row)">发布</el-button>
           <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>
