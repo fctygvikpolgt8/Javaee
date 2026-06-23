@@ -36,14 +36,27 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
 
     @Override
     public IPage<RegistrationVO> page(RegistrationQueryReq req, Long managerId) {
-        // 校验竞赛是否存在且属于当前负责人
-        validateCompetitionManager(req.getCompetitionId(), managerId);
-
         // 构建查询条件
         Page<Registration> page = new Page<>(req.getPage(), req.getSize());
         LambdaQueryWrapper<Registration> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Registration::getCompetitionId, req.getCompetitionId())
-                .eq(req.getStatus() != null, Registration::getStatus, req.getStatus())
+
+        if (req.getCompetitionId() != null) {
+            // 选择了具体竞赛，校验是否属于当前负责人
+            validateCompetitionManager(req.getCompetitionId(), managerId);
+            wrapper.eq(Registration::getCompetitionId, req.getCompetitionId());
+        } else {
+            // 未选择竞赛，查询当前负责人管理的所有竞赛的报名
+            List<Long> competitionIds = getManagerCompetitionIds(managerId);
+            if (competitionIds.isEmpty()) {
+                // 没有管理的竞赛，返回空
+                Page<RegistrationVO> emptyPage = new Page<>(req.getPage(), req.getSize(), 0);
+                emptyPage.setRecords(List.of());
+                return emptyPage;
+            }
+            wrapper.in(Registration::getCompetitionId, competitionIds);
+        }
+
+        wrapper.eq(req.getStatus() != null, Registration::getStatus, req.getStatus())
                 .orderByDesc(Registration::getCreateTime);
 
         // 分页查询
@@ -63,13 +76,25 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
             userMap = new HashMap<>();
         }
 
-        final Competition competition = competitionService.getById(req.getCompetitionId());
+        // 批量查询竞赛信息
+        List<Long> compIds = pageResult.getRecords().stream()
+                .map(Registration::getCompetitionId)
+                .distinct()
+                .collect(Collectors.toList());
+        final Map<Long, Competition> competitionMap;
+        if (!compIds.isEmpty()) {
+            List<Competition> competitions = competitionService.listByIds(compIds);
+            competitionMap = competitions.stream().collect(Collectors.toMap(Competition::getId, c -> c));
+        } else {
+            competitionMap = new HashMap<>();
+        }
 
         // 按学生姓名筛选（内存过滤）
         List<RegistrationVO> voList = pageResult.getRecords().stream()
                 .map(reg -> {
                     User user = userMap.get(reg.getUserId());
-                    if (user == null) return null;
+                    Competition competition = competitionMap.get(reg.getCompetitionId());
+                    if (user == null || competition == null) return null;
                     // 学生姓名筛选
                     if (StringUtils.hasText(req.getStudentName())
                             && !user.getRealName().contains(req.getStudentName())) {
@@ -142,6 +167,18 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
         if (!competition.getManagerId().equals(managerId)) {
             throw new BusinessException("无权查看该竞赛的报名信息");
         }
+    }
+
+    /**
+     * 获取当前负责人管理的所有竞赛ID
+     */
+    private List<Long> getManagerCompetitionIds(Long managerId) {
+        LambdaQueryWrapper<Competition> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Competition::getManagerId, managerId)
+                .select(Competition::getId);
+        return competitionService.list(wrapper).stream()
+                .map(Competition::getId)
+                .collect(Collectors.toList());
     }
 
     /**

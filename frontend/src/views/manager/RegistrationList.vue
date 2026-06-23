@@ -42,10 +42,6 @@ const fetchCompetitions = async () => {
 
 // 获取报名列表数据
 const fetchData = async () => {
-  if (!queryParams.value.competitionId) {
-    ElMessage.warning('请先选择竞赛')
-    return
-  }
   loading.value = true
   try {
     const res = await pageRegistration(queryParams.value)
@@ -89,7 +85,7 @@ const handleSizeChange = (size) => {
 // 导出报名名单
 const handleExport = async () => {
   if (!queryParams.value.competitionId) {
-    ElMessage.warning('请先选择竞赛')
+    ElMessage.warning('请先选择竞赛再导出')
     return
   }
   try {
@@ -132,6 +128,7 @@ const getStatusType = (status) => {
 
 onMounted(() => {
   fetchCompetitions()
+  fetchData()
 })
 </script>
 
@@ -142,8 +139,9 @@ onMounted(() => {
       <el-form-item label="选择竞赛">
         <el-select
           v-model="queryParams.competitionId"
-          placeholder="请选择竞赛"
+          placeholder="全部竞赛"
           filterable
+          clearable
           style="width: 300px;"
           @change="handleSearch"
         >
