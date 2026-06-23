@@ -12,6 +12,7 @@ import com.competition.module.competition.service.CompetitionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 /**
@@ -19,10 +20,12 @@ import org.springframework.util.StringUtils;
  */
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CompetitionServiceImpl extends ServiceImpl<CompetitionMapper, Competition>
         implements CompetitionService {
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Long create(Long managerId, CompetitionCreateReq req) {
         Competition competition = new Competition();
         BeanUtils.copyProperties(req, competition);
@@ -33,30 +36,23 @@ public class CompetitionServiceImpl extends ServiceImpl<CompetitionMapper, Compe
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void update(Long id, CompetitionUpdateReq req) {
-        Competition competition = getById(id);
-        if (competition == null) {
-            throw new BusinessException("竞赛不存在");
-        }
+        Competition competition = getByIdOrThrow(id);
         BeanUtils.copyProperties(req, competition);
         updateById(competition);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        Competition competition = getById(id);
-        if (competition == null) {
-            throw new BusinessException("竞赛不存在");
-        }
+        getByIdOrThrow(id);
         removeById(id);
     }
 
     @Override
     public CompetitionVO getVOById(Long id) {
-        Competition competition = getById(id);
-        if (competition == null) {
-            throw new BusinessException("竞赛不存在");
-        }
+        Competition competition = getByIdOrThrow(id);
         return toVO(competition);
     }
 
@@ -80,11 +76,9 @@ public class CompetitionServiceImpl extends ServiceImpl<CompetitionMapper, Compe
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void publish(Long id) {
-        Competition competition = getById(id);
-        if (competition == null) {
-            throw new BusinessException("竞赛不存在");
-        }
+        Competition competition = getByIdOrThrow(id);
         if (competition.getStatus() != 0) {
             throw new BusinessException("只有草稿状态的竞赛才能发布");
         }
@@ -93,16 +87,25 @@ public class CompetitionServiceImpl extends ServiceImpl<CompetitionMapper, Compe
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void unpublish(Long id) {
-        Competition competition = getById(id);
-        if (competition == null) {
-            throw new BusinessException("竞赛不存在");
-        }
+        Competition competition = getByIdOrThrow(id);
         if (competition.getStatus() != 1) {
             throw new BusinessException("只有发布中的竞赛才能下架");
         }
         competition.setStatus(0);
         updateById(competition);
+    }
+
+    /**
+     * 根据ID获取竞赛，不存在则抛出异常
+     */
+    private Competition getByIdOrThrow(Long id) {
+        Competition competition = getById(id);
+        if (competition == null) {
+            throw new BusinessException("竞赛不存在");
+        }
+        return competition;
     }
 
     /**
