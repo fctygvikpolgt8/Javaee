@@ -22,6 +22,7 @@ const routes = [
       // { path: 'admin/...', component: () => import('@/views/admin/...') },
 
       // 竞赛负责人路由
+      { path: 'manager', redirect: '/manager/competitions' },
       { path: 'manager/competitions', component: () => import('@/views/manager/CompetitionList.vue') },
       { path: 'manager/competition/create', component: () => import('@/views/manager/CompetitionForm.vue') },
       { path: 'manager/competition/edit/:id', component: () => import('@/views/manager/CompetitionForm.vue') },
