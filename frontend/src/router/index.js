@@ -36,6 +36,12 @@ const routes = [
       { path: 'manager/score/create', component: () => import('@/views/manager/ScoreForm.vue') },
       { path: 'manager/score/edit/:id', component: () => import('@/views/manager/ScoreForm.vue') },
       { path: 'manager/score/import', component: () => import('@/views/manager/ScoreImport.vue') },
+
+      // 获奖管理路由
+      { path: 'manager/awards', component: () => import('@/views/manager/AwardList.vue') },
+
+      // 数据统计路由
+      { path: 'manager/statistics', component: () => import('@/views/manager/Statistics.vue') },
     ]
   }
 ]
