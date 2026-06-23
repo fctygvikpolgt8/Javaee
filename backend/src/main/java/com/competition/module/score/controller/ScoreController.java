@@ -87,7 +87,7 @@ public class ScoreController {
     public R<Void> publish(@PathVariable Long competitionId,
                            HttpServletRequest request) {
         Long managerId = (Long) request.getAttribute("userId");
-        scoreService.publish(competitionId);
+        scoreService.publish(competitionId, managerId);
         return R.ok();
     }
 }

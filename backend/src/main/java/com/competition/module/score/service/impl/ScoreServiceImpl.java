@@ -19,7 +19,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 成绩 Service 实现
@@ -75,7 +79,9 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score>
     @Override
     public ScoreVO getVOById(Long id) {
         Score score = getByIdOrThrow(id);
-        return toVO(score);
+        Map<Long, Competition> competitionMap = buildCompetitionMap(List.of(score));
+        Map<Long, User> userMap = buildUserMap(List.of(score));
+        return toVO(score, competitionMap, userMap);
     }
 
     @Override
@@ -92,18 +98,36 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score>
             return emptyPage;
         }
 
+        // Important #1: 学生姓名模糊查询 — 先查匹配的用户ID
+        List<Long> userIdsByname = null;
+        if (StringUtils.hasText(req.getStudentName())) {
+            userIdsByname = userMapper.selectList(
+                    new LambdaQueryWrapper<User>().like(User::getRealName, req.getStudentName())
+            ).stream().map(User::getId).toList();
+            if (userIdsByname.isEmpty()) {
+                Page<ScoreVO> emptyPage = new Page<>(req.getPage(), req.getSize(), 0);
+                return emptyPage;
+            }
+        }
+
         LambdaQueryWrapper<Score> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(Score::getCompetitionId, competitionIds)
                 .eq(req.getCompetitionId() != null, Score::getCompetitionId, req.getCompetitionId())
+                .in(userIdsByname != null, Score::getUserId, userIdsByname)
                 .eq(StringUtils.hasText(req.getAward()), Score::getAward, req.getAward())
                 .orderByAsc(Score::getRanking)
                 .orderByDesc(Score::getCreateTime);
 
         IPage<Score> pageResult = page(page, wrapper);
 
+        // Important #2: 批量查询关联数据，避免 N+1
+        List<Score> scores = pageResult.getRecords();
+        Map<Long, Competition> competitionMap = buildCompetitionMap(scores);
+        Map<Long, User> userMap = buildUserMap(scores);
+
         // 转换为 VO 分页
         Page<ScoreVO> voPage = new Page<>(pageResult.getCurrent(), pageResult.getSize(), pageResult.getTotal());
-        voPage.setRecords(pageResult.getRecords().stream().map(this::toVO).toList());
+        voPage.setRecords(scores.stream().map(s -> toVO(s, competitionMap, userMap)).toList());
         return voPage;
     }
 
@@ -120,18 +144,14 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score>
         }
 
         for (ScoreImportReq.ScoreImportItem item : req.getScores()) {
-            // 检查是否已存在
-            Long count = lambdaQuery()
+            // Important #3: 合并 count + one 为单次查询
+            Score existing = lambdaQuery()
                     .eq(Score::getCompetitionId, req.getCompetitionId())
                     .eq(Score::getUserId, item.getUserId())
-                    .count();
+                    .one();
 
-            if (count > 0) {
+            if (existing != null) {
                 // 更新已有成绩
-                Score existing = lambdaQuery()
-                        .eq(Score::getCompetitionId, req.getCompetitionId())
-                        .eq(Score::getUserId, item.getUserId())
-                        .one();
                 existing.setScoreValue(item.getScoreValue());
                 existing.setRanking(item.getRanking());
                 existing.setAward(item.getAward());
@@ -153,11 +173,16 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score>
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void publish(Long competitionId) {
+    public void publish(Long competitionId, Long managerId) {
         // 验证竞赛存在
         Competition competition = competitionMapper.selectById(competitionId);
         if (competition == null) {
             throw new BusinessException("竞赛不存在");
+        }
+
+        // Important #4: 验证竞赛归属权
+        if (!competition.getManagerId().equals(managerId)) {
+            throw new BusinessException("无权发布该竞赛成绩");
         }
 
         // 检查是否有成绩数据
@@ -185,20 +210,18 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score>
     }
 
     /**
-     * Entity 转 VO（包含用户和竞赛信息）
+     * Entity 转 VO（包含用户和竞赛信息，从预加载的 Map 中取值避免 N+1）
      */
-    private ScoreVO toVO(Score score) {
+    private ScoreVO toVO(Score score, Map<Long, Competition> competitionMap, Map<Long, User> userMap) {
         ScoreVO vo = new ScoreVO();
         BeanUtils.copyProperties(score, vo);
 
-        // 查询竞赛信息
-        Competition competition = competitionMapper.selectById(score.getCompetitionId());
+        Competition competition = competitionMap.get(score.getCompetitionId());
         if (competition != null) {
             vo.setCompetitionTitle(competition.getTitle());
         }
 
-        // 查询用户信息
-        User user = userMapper.selectById(score.getUserId());
+        User user = userMap.get(score.getUserId());
         if (user != null) {
             vo.setRealName(user.getRealName());
             vo.setStudentNo(user.getStudentNo());
@@ -206,5 +229,33 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score>
         }
 
         return vo;
+    }
+
+    /**
+     * 批量加载竞赛信息
+     */
+    private Map<Long, Competition> buildCompetitionMap(List<Score> scores) {
+        Set<Long> competitionIds = scores.stream()
+                .map(Score::getCompetitionId)
+                .collect(Collectors.toSet());
+        if (competitionIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return competitionMapper.selectBatchIds(competitionIds).stream()
+                .collect(Collectors.toMap(Competition::getId, c -> c));
+    }
+
+    /**
+     * 批量加载用户信息
+     */
+    private Map<Long, User> buildUserMap(List<Score> scores) {
+        Set<Long> userIds = scores.stream()
+                .map(Score::getUserId)
+                .collect(Collectors.toSet());
+        if (userIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return userMapper.selectBatchIds(userIds).stream()
+                .collect(Collectors.toMap(User::getId, u -> u));
     }
 }
