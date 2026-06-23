@@ -68,7 +68,14 @@ src/main/java/com/competition/
 │   │   ├── entity/User.java
 │   │   └── dto/LoginReq.java, LoginVO.java, RegisterReq.java
 │   │
-│   ├── competition/                         # 竞赛模块
+│   ├── competition/                         # 竞赛模块（已完成）
+│   │   ├── controller/CompetitionController.java
+│   │   ├── service/CompetitionService.java
+│   │   ├── service/impl/CompetitionServiceImpl.java
+│   │   ├── mapper/CompetitionMapper.java
+│   │   ├── entity/Competition.java
+│   │   └── dto/CompetitionCreateReq.java, CompetitionUpdateReq.java, CompetitionVO.java, CompetitionQueryReq.java
+│   │
 │   ├── registration/                        # 报名模块
 │   ├── score/                               # 成绩模块
 │   └── notification/                        # 通知模块
