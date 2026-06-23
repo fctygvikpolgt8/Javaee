@@ -61,7 +61,7 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
             userMap = users.stream().collect(Collectors.toMap(User::getId, u -> u));
         }
 
-        Competition competition = competitionService.getById(req.getCompetitionId());
+        final Competition competition = competitionService.getById(req.getCompetitionId());
 
         // 按学生姓名筛选（内存过滤）
         List<RegistrationVO> voList = pageResult.getRecords().stream()
@@ -112,7 +112,7 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
             userMap = users.stream().collect(Collectors.toMap(User::getId, u -> u));
         }
 
-        Competition competition = competitionService.getById(competitionId);
+        final Competition competition = competitionService.getById(competitionId);
 
         // 转换为 VO
         return registrations.stream()
