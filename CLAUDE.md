@@ -76,7 +76,14 @@ src/main/java/com/competition/
 │   │   ├── entity/Competition.java
 │   │   └── dto/CompetitionCreateReq.java, CompetitionUpdateReq.java, CompetitionVO.java, CompetitionQueryReq.java
 │   │
-│   ├── registration/                        # 报名模块
+│   ├── registration/                        # 报名模块（已完成）
+│   │   ├── controller/RegistrationController.java
+│   │   ├── service/RegistrationService.java
+│   │   ├── service/impl/RegistrationServiceImpl.java
+│   │   ├── mapper/RegistrationMapper.java
+│   │   ├── entity/Registration.java
+│   │   └── dto/RegistrationVO.java, RegistrationQueryReq.java
+│   │
 │   ├── score/                               # 成绩模块
 │   └── notification/                        # 通知模块
 ```
@@ -88,16 +95,13 @@ src/
 ├── api/                                     # API 接口层（按模块分文件）
 │   ├── request.js                           # Axios 实例封装（不可修改）
 │   ├── user.js                              # 用户接口（已完成）
-│   ├── competition.js                       # 竞赛接口
-│   ├── registration.js                      # 报名接口
+│   ├── competition.js                       # 竞赛接口（已完成）
+│   ├── registration.js                      # 报名接口（已完成）
 │   ├── score.js                             # 成绩接口
 │   └── notification.js                      # 通知接口
 │
 ├── assets/styles/                           # 样式资源
 ├── components/                              # 公共组件
-│   ├── AppHeader.vue                        # 顶部导航栏
-│   ├── AppSidebar.vue                       # 侧边栏
-│   └── Pagination.vue                       # 分页
 │
 ├── layouts/
 │   └── MainLayout.vue                       # 主布局（侧边栏 + 顶栏 + 内容区）
@@ -112,6 +116,9 @@ src/
 │   ├── teacher/                             # 教师页面
 │   ├── admin/                               # 管理员页面
 │   └── manager/                             # 竞赛负责人页面
+│       ├── CompetitionList.vue              # 竞赛列表
+│       ├── CompetitionForm.vue              # 竞赛表单
+│       └── RegistrationList.vue             # 报名列表
 │
 ├── App.vue
 └── main.js
