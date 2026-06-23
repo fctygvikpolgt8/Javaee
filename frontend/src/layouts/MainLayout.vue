@@ -53,6 +53,7 @@ const handleLogout = () => {
             <el-icon><List /></el-icon>
             <span>报名查看</span>
           </el-menu-item>
+          <el-menu-item index="/manager/notifications">公告管理</el-menu-item>
         </el-sub-menu>
       </el-menu>
     </el-aside>
