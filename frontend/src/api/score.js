@@ -34,3 +34,8 @@ export function importScore(data) {
 export function publishScore(competitionId) {
   return request({ url: `/score/publish/${competitionId}`, method: 'put' })
 }
+
+// 发布获奖名单
+export function publishAwards(competitionId) {
+  return request({ url: `/score/publish-awards/${competitionId}`, method: 'put' })
+}
