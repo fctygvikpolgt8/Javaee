@@ -50,4 +50,11 @@ public interface ScoreService extends IService<Score> {
      * @param managerId 当前负责人ID（用于权限校验）
      */
     void publish(Long competitionId, Long managerId);
+
+    /**
+     * 发布获奖名单（向获奖学生发送通知）
+     * @param competitionId 竞赛ID
+     * @param managerId 当前负责人ID（用于权限校验）
+     */
+    void publishAwards(Long competitionId, Long managerId);
 }

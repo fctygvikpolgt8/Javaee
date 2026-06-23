@@ -90,4 +90,16 @@ public class ScoreController {
         scoreService.publish(competitionId, managerId);
         return R.ok();
     }
+
+    /**
+     * 发布获奖名单
+     */
+    @PutMapping("/publish-awards/{competitionId}")
+    @RequireRole("COMPETITION_MANAGER")
+    public R<Void> publishAwards(@PathVariable Long competitionId,
+                                 HttpServletRequest request) {
+        Long managerId = (Long) request.getAttribute("userId");
+        scoreService.publishAwards(competitionId, managerId);
+        return R.ok();
+    }
 }

@@ -7,6 +7,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.competition.common.exception.BusinessException;
 import com.competition.module.competition.entity.Competition;
 import com.competition.module.competition.mapper.CompetitionMapper;
+import com.competition.module.notification.entity.Notification;
+import com.competition.module.notification.mapper.NotificationMapper;
 import com.competition.module.score.dto.*;
 import com.competition.module.score.entity.Score;
 import com.competition.module.score.mapper.ScoreMapper;
@@ -36,6 +38,7 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score>
 
     private final CompetitionMapper competitionMapper;
     private final UserMapper userMapper;
+    private final NotificationMapper notificationMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -195,6 +198,43 @@ public class ScoreServiceImpl extends ServiceImpl<ScoreMapper, Score>
         if (competition.getStatus() < 4) {
             competition.setStatus(4);
             competitionMapper.updateById(competition);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void publishAwards(Long competitionId, Long managerId) {
+        // 验证竞赛存在
+        Competition competition = competitionMapper.selectById(competitionId);
+        if (competition == null) {
+            throw new BusinessException("竞赛不存在");
+        }
+
+        // 验证竞赛归属权
+        if (!competition.getManagerId().equals(managerId)) {
+            throw new BusinessException("无权发布该竞赛获奖名单");
+        }
+
+        // 查询该竞赛有获奖的成绩记录
+        List<Score> awardedScores = lambdaQuery()
+                .eq(Score::getCompetitionId, competitionId)
+                .isNotNull(Score::getAward)
+                .ne(Score::getAward, "")
+                .list();
+
+        if (awardedScores.isEmpty()) {
+            throw new BusinessException("该竞赛暂无获奖数据，无法发布");
+        }
+
+        // 向每位获奖学生发送通知
+        for (Score score : awardedScores) {
+            Notification notification = new Notification();
+            notification.setTitle("获奖通知 - " + competition.getTitle());
+            notification.setContent("恭喜您在「" + competition.getTitle() + "」中获得「" + score.getAward() + "」，排名：" + score.getRanking());
+            notification.setType("COMPETITION");
+            notification.setTargetUserId(score.getUserId());
+            notification.setIsRead(0);
+            notificationMapper.insert(notification);
         }
     }
 
