@@ -27,6 +27,9 @@ const routes = [
       { path: 'manager/competition/create', component: () => import('@/views/manager/CompetitionForm.vue') },
       { path: 'manager/competition/edit/:id', component: () => import('@/views/manager/CompetitionForm.vue') },
       { path: 'manager/registrations', component: () => import('@/views/manager/RegistrationList.vue') },
+      { path: 'manager/notifications', component: () => import('@/views/manager/NotificationList.vue') },
+      { path: 'manager/notification/create', component: () => import('@/views/manager/NotificationForm.vue') },
+      { path: 'manager/notification/edit/:id', component: () => import('@/views/manager/NotificationForm.vue') },
     ]
   }
 ]
