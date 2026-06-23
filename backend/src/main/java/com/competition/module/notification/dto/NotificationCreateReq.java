@@ -4,7 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-/** 创建公告请求 */
+/**
+ * 创建公告请求
+ */
 @Data
 public class NotificationCreateReq {
     /** 通知标题 */

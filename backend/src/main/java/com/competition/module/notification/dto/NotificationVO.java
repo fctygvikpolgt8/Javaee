@@ -4,7 +4,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** 公告响应 VO */
+/**
+ * 公告响应 VO
+ */
 @Data
 public class NotificationVO {
     private Long id;

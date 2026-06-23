@@ -5,7 +5,9 @@ import com.competition.common.base.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-/** 通知公告实体 */
+/**
+ * 通知公告实体
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("notification")

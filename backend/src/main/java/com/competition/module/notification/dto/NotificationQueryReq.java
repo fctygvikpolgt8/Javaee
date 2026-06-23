@@ -2,7 +2,9 @@ package com.competition.module.notification.dto;
 
 import lombok.Data;
 
-/** 公告查询请求 */
+/**
+ * 公告查询请求
+ */
 @Data
 public class NotificationQueryReq {
     /** 通知标题（模糊查询） */
