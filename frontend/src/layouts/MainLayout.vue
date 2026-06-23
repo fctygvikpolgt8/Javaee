@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { Trophy } from '@element-plus/icons-vue'
+import { Trophy, List } from '@element-plus/icons-vue'
 
 const userStore = useUserStore()
 const router = useRouter()
@@ -49,6 +49,10 @@ const handleLogout = () => {
             <span>竞赛管理</span>
           </template>
           <el-menu-item index="/manager/competitions">竞赛列表</el-menu-item>
+          <el-menu-item index="/manager/registrations">
+            <el-icon><List /></el-icon>
+            <span>报名查看</span>
+          </el-menu-item>
         </el-sub-menu>
       </el-menu>
     </el-aside>
