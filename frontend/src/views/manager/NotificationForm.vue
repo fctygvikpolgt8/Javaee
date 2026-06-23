@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { createNotification, updateNotification, getNotification } from '@/api/notification'
+import { typeOptions, roleOptions } from '@/constants/notification'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -31,19 +32,6 @@ const rules = {
     { required: true, message: '请选择公告类型', trigger: 'change' }
   ]
 }
-
-// 类型选项
-const typeOptions = [
-  { label: '系统公告', value: 'SYSTEM' },
-  { label: '竞赛公告', value: 'COMPETITION' }
-]
-
-// 目标角色选项
-const roleOptions = [
-  { label: '全员', value: 'ALL' },
-  { label: '学生', value: 'STUDENT' },
-  { label: '教师', value: 'TEACHER' }
-]
 
 // 加载数据（编辑模式）
 const loadData = async () => {

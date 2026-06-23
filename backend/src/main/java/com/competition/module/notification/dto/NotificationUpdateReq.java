@@ -1,6 +1,7 @@
 package com.competition.module.notification.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -20,8 +21,10 @@ public class NotificationUpdateReq {
 
     /** 类型: SYSTEM/COMPETITION */
     @NotBlank(message = "公告类型不能为空")
+    @Pattern(regexp = "^(SYSTEM|COMPETITION)$", message = "公告类型必须为 SYSTEM 或 COMPETITION")
     private String type;
 
     /** 目标角色: STUDENT/TEACHER/ALL */
+    @Pattern(regexp = "^(STUDENT|TEACHER|ALL)$", message = "目标角色必须为 STUDENT、TEACHER 或 ALL")
     private String targetRole;
 }

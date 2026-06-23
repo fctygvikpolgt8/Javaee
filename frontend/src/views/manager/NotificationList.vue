@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { pageNotification, deleteNotification } from '@/api/notification'
+import { typeOptions, roleOptions } from '@/constants/notification'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const router = useRouter()
@@ -19,19 +20,6 @@ const queryParams = ref({
 const tableData = ref([])
 const total = ref(0)
 const loading = ref(false)
-
-// 类型选项
-const typeOptions = [
-  { label: '系统公告', value: 'SYSTEM' },
-  { label: '竞赛公告', value: 'COMPETITION' }
-]
-
-// 目标角色选项
-const roleOptions = [
-  { label: '全员', value: 'ALL' },
-  { label: '学生', value: 'STUDENT' },
-  { label: '教师', value: 'TEACHER' }
-]
 
 // 获取列表数据
 const fetchData = async () => {
@@ -87,10 +75,14 @@ const handleEdit = (row) => {
 
 // 删除公告
 const handleDelete = async (row) => {
-  await ElMessageBox.confirm('确定要删除该公告吗？', '提示', { type: 'warning' })
-  await deleteNotification(row.id)
-  ElMessage.success('删除成功')
-  fetchData()
+  try {
+    await ElMessageBox.confirm('确定要删除该公告吗？', '提示', { type: 'warning' })
+    await deleteNotification(row.id)
+    ElMessage.success('删除成功')
+    fetchData()
+  } catch {
+    // user cancelled or API error (handled by request.js interceptor)
+  }
 }
 
 // 类型标签
