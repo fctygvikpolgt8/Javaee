@@ -55,10 +55,12 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
                 .distinct()
                 .collect(Collectors.toList());
 
-        Map<Long, User> userMap = new HashMap<>();
+        final Map<Long, User> userMap;
         if (!userIds.isEmpty()) {
             List<User> users = userService.listByIds(userIds);
             userMap = users.stream().collect(Collectors.toMap(User::getId, u -> u));
+        } else {
+            userMap = new HashMap<>();
         }
 
         final Competition competition = competitionService.getById(req.getCompetitionId());
@@ -106,10 +108,12 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
                 .distinct()
                 .collect(Collectors.toList());
 
-        Map<Long, User> userMap = new HashMap<>();
+        final Map<Long, User> userMap;
         if (!userIds.isEmpty()) {
             List<User> users = userService.listByIds(userIds);
             userMap = users.stream().collect(Collectors.toMap(User::getId, u -> u));
+        } else {
+            userMap = new HashMap<>();
         }
 
         final Competition competition = competitionService.getById(competitionId);
