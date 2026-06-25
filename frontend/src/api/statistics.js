@@ -14,3 +14,13 @@ export function getAwardStatistics() {
 export function getPopularCompetitions(params) {
   return request({ url: '/statistics/popular', method: 'get', params })
 }
+
+// 获取竞赛类别分布
+export function getCategoryDistribution() {
+  return request({ url: '/statistics/category-distribution', method: 'get' })
+}
+
+// 获取竞赛级别分布
+export function getLevelDistribution() {
+  return request({ url: '/statistics/level-distribution', method: 'get' })
+}

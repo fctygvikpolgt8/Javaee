@@ -57,7 +57,7 @@ public class RegistrationServiceImpl extends ServiceImpl<RegistrationMapper, Reg
         }
 
         wrapper.eq(req.getStatus() != null, Registration::getStatus, req.getStatus())
-                .orderByDesc(Registration::getCreateTime);
+                .orderByAsc(Registration::getId);
 
         // 分页查询
         IPage<Registration> pageResult = page(page, wrapper);

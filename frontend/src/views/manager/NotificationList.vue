@@ -1,11 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { pageNotification, deleteNotification } from '@/api/notification'
+import { pageNotification } from '@/api/notification'
 import { typeOptions, roleOptions } from '@/constants/notification'
-import { ElMessage, ElMessageBox } from 'element-plus'
-
-const router = useRouter()
 
 // 搜索条件
 const queryParams = ref({
@@ -63,28 +59,6 @@ const handleSizeChange = (size) => {
   fetchData()
 }
 
-// 新增公告
-const handleCreate = () => {
-  router.push('/manager/notification/create')
-}
-
-// 编辑公告
-const handleEdit = (row) => {
-  router.push(`/manager/notification/edit/${row.id}`)
-}
-
-// 删除公告
-const handleDelete = async (row) => {
-  try {
-    await ElMessageBox.confirm('确定要删除该公告吗？', '提示', { type: 'warning' })
-    await deleteNotification(row.id)
-    ElMessage.success('删除成功')
-    fetchData()
-  } catch {
-    // user cancelled or API error (handled by request.js interceptor)
-  }
-}
-
 // 类型标签
 const getTypeLabel = (type) => {
   const map = { SYSTEM: '系统公告', COMPETITION: '竞赛公告' }
@@ -106,75 +80,180 @@ onMounted(() => fetchData())
 </script>
 
 <template>
-  <div class="page-container">
-    <!-- 搜索栏 -->
-    <el-form :inline="true" class="search-bar">
-      <el-form-item label="公告标题">
-        <el-input v-model="queryParams.title" placeholder="请输入公告标题" clearable />
-      </el-form-item>
-      <el-form-item label="类型">
-        <el-select v-model="queryParams.type" placeholder="请选择类型" clearable>
-          <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="目标角色">
-        <el-select v-model="queryParams.targetRole" placeholder="请选择目标角色" clearable>
-          <el-option v-for="item in roleOptions" :key="item.value" :label="item.label" :value="item.value" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="handleSearch">查询</el-button>
-        <el-button @click="handleReset">重置</el-button>
-      </el-form-item>
-    </el-form>
+  <div class="page-container fade-in">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-header-info">
+        <h1 class="page-title">公告查看</h1>
+        <p class="page-desc">查看系统公告与竞赛通知</p>
+      </div>
+    </div>
 
-    <!-- 操作栏 -->
-    <el-row style="margin-bottom: 16px;">
-      <el-button type="primary" @click="handleCreate">发布公告</el-button>
-    </el-row>
+    <!-- 搜索栏 -->
+    <div class="filter-bar">
+      <el-form :inline="true" class="filter-form">
+        <el-form-item label="公告标题">
+          <el-input v-model="queryParams.title" placeholder="请输入公告标题" clearable />
+        </el-form-item>
+        <el-form-item label="类型">
+          <el-select v-model="queryParams.type" placeholder="请选择类型" clearable>
+            <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="目标角色">
+          <el-select v-model="queryParams.targetRole" placeholder="请选择目标角色" clearable>
+            <el-option v-for="item in roleOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="handleSearch">查询</el-button>
+          <el-button @click="handleReset">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
 
     <!-- 表格 -->
-    <el-table :data="tableData" v-loading="loading" border stripe>
-      <el-table-column prop="id" label="ID" width="60" />
-      <el-table-column prop="title" label="公告标题" min-width="200" show-overflow-tooltip />
-      <el-table-column label="类型" width="100">
-        <template #default="{ row }">
-          <el-tag :type="getTypeType(row.type)">{{ getTypeLabel(row.type) }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="目标角色" width="100">
-        <template #default="{ row }">
-          {{ getRoleLabel(row.targetRole) }}
-        </template>
-      </el-table-column>
-      <el-table-column prop="createTime" label="发布时间" width="180" />
-      <el-table-column label="操作" width="160" fixed="right">
-        <template #default="{ row }">
-          <el-button type="primary" link @click="handleEdit(row)">编辑</el-button>
-          <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <div class="table-card">
+      <el-table :data="tableData" v-loading="loading" stripe>
+        <el-table-column label="ID" width="60">
+          <template #default="{ $index }">
+            {{ (queryParams.page - 1) * queryParams.size + $index + 1 }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="title" label="公告标题" min-width="200" show-overflow-tooltip />
+        <el-table-column label="类型" width="100">
+          <template #default="{ row }">
+            <el-tag :type="getTypeType(row.type)" size="small">{{ getTypeLabel(row.type) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="目标角色" width="100">
+          <template #default="{ row }">
+            <span class="role-text">{{ getRoleLabel(row.targetRole) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="发布时间" width="180">
+          <template #default="{ row }">
+            <span class="date-text">{{ row.createTime }}</span>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <!-- 分页 -->
-    <el-pagination
-      style="margin-top: 16px; justify-content: flex-end;"
-      :current-page="queryParams.page"
-      :page-size="queryParams.size"
-      :page-sizes="[10, 20, 50]"
-      :total="total"
-      layout="total, sizes, prev, pager, next, jumper"
-      @current-change="handlePageChange"
-      @size-change="handleSizeChange"
-    />
+      <div class="pagination-wrap">
+        <el-pagination
+          :current-page="queryParams.page"
+          :page-size="queryParams.size"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :pager-count="7"
+          @current-change="handlePageChange"
+          @size-change="handleSizeChange"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.search-bar {
-  padding: 16px;
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.02em;
+}
+
+.page-desc {
+  font-size: 15px;
+  color: #64748b;
+  margin: 0;
+}
+
+.filter-bar {
   background: #fff;
-  border-radius: 4px;
-  margin-bottom: 16px;
+  border-radius: 12px;
+  padding: 24px 28px 8px;
+  margin-bottom: 20px;
+  border: 1px solid #f1f5f9;
+}
+
+.table-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 4px;
+  border: 1px solid #f1f5f9;
+  overflow: hidden;
+}
+
+.role-text {
+  font-size: 14px;
+  color: #475569;
+}
+
+.date-text {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.pagination-wrap {
+  display: flex;
+  justify-content: flex-end;
+  padding: 24px 28px;
+}
+
+.pagination-wrap :deep(.el-pagination) {
+  font-size: 15px;
+}
+
+.pagination-wrap :deep(.el-pagination .el-pager li) {
+  min-width: 36px;
+  height: 36px;
+  line-height: 36px;
+  border-radius: 8px;
+  margin: 0 3px;
+  font-size: 15px;
+}
+
+.pagination-wrap :deep(.el-pagination .el-pager li.is-active) {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+
+.pagination-wrap :deep(.el-pagination button) {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.pagination-wrap :deep(.el-pagination .el-select .el-input) {
+  width: 110px;
+}
+
+.pagination-wrap :deep(.el-pagination .el-select .el-input .el-input__inner) {
+  font-size: 14px;
+}
+
+.pagination-wrap :deep(.el-pagination .el-pagination__jump) {
+  font-size: 14px;
+  margin-left: 16px;
+}
+
+.pagination-wrap :deep(.el-pagination .el-pagination__jump .el-input) {
+  width: 60px;
+}
+
+.pagination-wrap :deep(.el-pagination .el-pagination__total) {
+  font-size: 14px;
+  margin-right: 16px;
+}
+
+.pagination-wrap :deep(.el-pagination .el-pagination__sizes) {
+  margin-right: 16px;
 }
 </style>

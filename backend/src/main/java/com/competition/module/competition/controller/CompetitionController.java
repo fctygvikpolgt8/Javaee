@@ -90,4 +90,34 @@ public class CompetitionController {
         competitionService.unpublish(id);
         return R.ok();
     }
+
+    /**
+     * 开放报名
+     */
+    @PutMapping("/{id}/open-registration")
+    @RequireRole("COMPETITION_MANAGER")
+    public R<Void> openRegistration(@PathVariable Long id) {
+        competitionService.openRegistration(id);
+        return R.ok();
+    }
+
+    /**
+     * 开始竞赛
+     */
+    @PutMapping("/{id}/start")
+    @RequireRole("COMPETITION_MANAGER")
+    public R<Void> start(@PathVariable Long id) {
+        competitionService.start(id);
+        return R.ok();
+    }
+
+    /**
+     * 结束竞赛
+     */
+    @PutMapping("/{id}/end")
+    @RequireRole("COMPETITION_MANAGER")
+    public R<Void> end(@PathVariable Long id) {
+        competitionService.end(id);
+        return R.ok();
+    }
 }

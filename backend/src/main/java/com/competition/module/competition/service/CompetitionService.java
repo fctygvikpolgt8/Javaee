@@ -47,4 +47,19 @@ public interface CompetitionService extends IService<Competition> {
      * 下架竞赛(状态 1→0)
      */
     void unpublish(Long id);
+
+    /**
+     * 开放报名(状态 1→2)
+     */
+    void openRegistration(Long id);
+
+    /**
+     * 开始竞赛(状态 2→3)
+     */
+    void start(Long id);
+
+    /**
+     * 结束竞赛(状态 3→4)
+     */
+    void end(Long id);
 }

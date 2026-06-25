@@ -24,7 +24,7 @@ public class NotificationController {
      * 创建公告
      */
     @PostMapping
-    @RequireRole("COMPETITION_MANAGER")
+    @RequireRole("ADMIN")
     public R<Long> create(@RequestBody @Valid NotificationCreateReq req) {
         return R.ok(notificationService.create(req));
     }
@@ -33,7 +33,7 @@ public class NotificationController {
      * 更新公告
      */
     @PutMapping("/{id}")
-    @RequireRole("COMPETITION_MANAGER")
+    @RequireRole("ADMIN")
     public R<Void> update(@PathVariable Long id, @RequestBody @Valid NotificationUpdateReq req) {
         notificationService.update(id, req);
         return R.ok();
@@ -43,7 +43,7 @@ public class NotificationController {
      * 删除公告
      */
     @DeleteMapping("/{id}")
-    @RequireRole("COMPETITION_MANAGER")
+    @RequireRole("ADMIN")
     public R<Void> delete(@PathVariable Long id) {
         notificationService.delete(id);
         return R.ok();

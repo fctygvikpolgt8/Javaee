@@ -34,3 +34,18 @@ export function publishCompetition(id) {
 export function unpublishCompetition(id) {
   return request({ url: `/competition/${id}/unpublish`, method: 'put' })
 }
+
+// 开放报名
+export function openRegistrationCompetition(id) {
+  return request({ url: `/competition/${id}/open-registration`, method: 'put' })
+}
+
+// 开始竞赛
+export function startCompetition(id) {
+  return request({ url: `/competition/${id}/start`, method: 'put' })
+}
+
+// 结束竞赛
+export function endCompetition(id) {
+  return request({ url: `/competition/${id}/end`, method: 'put' })
+}

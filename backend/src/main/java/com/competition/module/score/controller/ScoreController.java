@@ -25,7 +25,7 @@ public class ScoreController {
      * 录入成绩
      */
     @PostMapping
-    @RequireRole("COMPETITION_MANAGER")
+    @RequireRole("TEACHER")
     public R<Long> create(@RequestBody @Valid ScoreCreateReq req) {
         return R.ok(scoreService.create(req));
     }
@@ -34,7 +34,7 @@ public class ScoreController {
      * 修改成绩
      */
     @PutMapping("/{id}")
-    @RequireRole("COMPETITION_MANAGER")
+    @RequireRole("TEACHER")
     public R<Void> update(@PathVariable Long id, @RequestBody @Valid ScoreUpdateReq req) {
         scoreService.update(id, req);
         return R.ok();
@@ -44,7 +44,7 @@ public class ScoreController {
      * 删除成绩
      */
     @DeleteMapping("/{id}")
-    @RequireRole("COMPETITION_MANAGER")
+    @RequireRole("TEACHER")
     public R<Void> delete(@PathVariable Long id) {
         scoreService.delete(id);
         return R.ok();
@@ -73,7 +73,7 @@ public class ScoreController {
      * 批量导入成绩
      */
     @PostMapping("/import")
-    @RequireRole("COMPETITION_MANAGER")
+    @RequireRole("TEACHER")
     public R<Void> batchImport(@RequestBody @Valid ScoreImportReq req) {
         scoreService.batchImport(req);
         return R.ok();

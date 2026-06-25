@@ -9,6 +9,7 @@ import com.competition.module.score.entity.Score;
 import com.competition.module.score.mapper.ScoreMapper;
 import com.competition.module.statistics.dto.AwardStatsVO;
 import com.competition.module.statistics.dto.CompetitionStatsVO;
+import com.competition.module.statistics.dto.DistributionVO;
 import com.competition.module.statistics.dto.PopularCompetitionVO;
 import com.competition.module.statistics.service.StatisticsService;
 import lombok.RequiredArgsConstructor;
@@ -170,5 +171,49 @@ public class StatisticsServiceImpl implements StatisticsService {
         return competitionMapper.selectList(
                 new LambdaQueryWrapper<Competition>().eq(Competition::getManagerId, managerId)
         ).stream().map(Competition::getId).toList();
+    }
+
+    @Override
+    public List<DistributionVO> getCategoryDistribution(Long managerId) {
+        List<Long> competitionIds = getCompetitionIds(managerId);
+        if (competitionIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<Competition> competitions = competitionMapper.selectBatchIds(competitionIds);
+
+        return competitions.stream()
+                .collect(java.util.stream.Collectors.groupingBy(Competition::getCategory, java.util.stream.Collectors.counting()))
+                .entrySet().stream()
+                .map(entry -> {
+                    DistributionVO vo = new DistributionVO();
+                    vo.setName(entry.getKey());
+                    vo.setCount(entry.getValue());
+                    return vo;
+                })
+                .sorted((a, b) -> Long.compare(b.getCount(), a.getCount()))
+                .toList();
+    }
+
+    @Override
+    public List<DistributionVO> getLevelDistribution(Long managerId) {
+        List<Long> competitionIds = getCompetitionIds(managerId);
+        if (competitionIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<Competition> competitions = competitionMapper.selectBatchIds(competitionIds);
+
+        return competitions.stream()
+                .collect(java.util.stream.Collectors.groupingBy(Competition::getLevel, java.util.stream.Collectors.counting()))
+                .entrySet().stream()
+                .map(entry -> {
+                    DistributionVO vo = new DistributionVO();
+                    vo.setName(entry.getKey());
+                    vo.setCount(entry.getValue());
+                    return vo;
+                })
+                .sorted((a, b) -> Long.compare(b.getCount(), a.getCount()))
+                .toList();
     }
 }

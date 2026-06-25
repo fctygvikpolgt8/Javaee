@@ -47,14 +47,17 @@ src/main/java/com/competition/
 │   └── base/                                # BaseEntity (id, deleted, createTime, updateTime)
 │
 └── module/                                  # 业务模块
-    ├── user/          (已完成)              # 用户模块
-    ├── competition/   (已完成)              # 竞赛模块
-    ├── registration/  (已完成)              # 报名模块
-    ├── notification/  (已完成)              # 通知公告模块
-    └── score/         (未开发)              # 成绩模块
+    ├── user/            (已完成)            # 用户模块
+    ├── competition/     (已完成)            # 竞赛模块
+    ├── registration/    (已完成)            # 报名模块
+    ├── notification/    (已完成)            # 通知公告模块
+    ├── score/           (已完成)            # 成绩模块（含获奖管理）
+    └── statistics/      (已完成)            # 数据统计模块（无独立表，聚合查询）
 ```
 
 每个业务模块内部结构：`controller/`, `service/`, `service/impl/`, `mapper/`, `entity/`, `dto/`
+
+> **无表模块模式：** `statistics` 模块没有独立数据库表，仅包含 `dto/` + `service/` + `controller/`，通过注入其他模块的 Mapper 进行聚合查询。
 
 ### 前端 (`frontend/`)
 
@@ -62,18 +65,28 @@ src/main/java/com/competition/
 src/
 ├── api/                     # API 接口（按模块分文件）
 │   ├── request.js           # Axios 实例（不可修改）
-│   ├── user.js, competition.js, registration.js, notification.js
-├── constants/               # 共享常量（如 notification.js）
+│   ├── user.js              # 用户接口
+│   ├── competition.js       # 竞赛接口
+│   ├── registration.js      # 报名接口
+│   ├── notification.js      # 通知接口
+│   ├── score.js             # 成绩接口（含获奖发布）
+│   └── statistics.js        # 数据统计接口
+├── constants/               # 共享常量
+│   ├── notification.js      # 通知相关常量
+│   └── score.js             # 成绩相关常量（获奖等级选项）
 ├── layouts/MainLayout.vue   # 主布局（不可修改）
 ├── router/index.js          # 路由配置（不可修改基础结构）
 ├── stores/user.js           # Pinia 用户状态
 ├── utils/auth.js            # token 存取工具
 └── views/
     ├── login/LoginView.vue
-    └── manager/             # 竞赛负责人页面（已完成）
+    └── manager/             # 竞赛负责人页面
         ├── CompetitionList.vue, CompetitionForm.vue
         ├── RegistrationList.vue
-        └── NotificationList.vue, NotificationForm.vue
+        ├── NotificationList.vue                 # 公告查看（只读）
+        ├── ScoreList.vue                        # 成绩查看（只读）
+        ├── AwardList.vue                        # 获奖管理
+        └── Statistics.vue                       # 数据统计仪表盘
 ```
 
 ### 数据库
@@ -119,7 +132,7 @@ src/
 
 ### 4.1 分层架构
 
-每个业务模块严格遵循 5 层结构：
+每个业务模块严格遵循 5 层结构（无表模块可省略 Entity/Mapper）：
 
 | 层 | 职责 | 依赖 |
 |----|------|------|
@@ -149,6 +162,9 @@ src/
 - 类级别 `@Transactional(readOnly = true)`，写方法加 `@Transactional(rollbackFor = Exception.class)`
 - 提取 `getByIdOrThrow(id)` 和 `toVO(entity)` 私有辅助方法避免重复代码
 - 查询使用 `lambdaQuery()` 链式调用，条件查询用 `.like(condition, ...)` / `.eq(condition, ...)` 模式
+- 批量导入使用内部静态类（如 `ScoreImportReq.ScoreImportItem`）定义导入项结构
+- 涉及资源操作（如发布成绩）需验证操作者权限：检查资源的 managerId 是否等于当前用户
+- 分页查询关联数据时，使用批量查询（`selectBatchIds`）+ Map 缓存优化 N+1 问题
 
 ### 4.5 Mapper 规范
 
@@ -208,6 +224,7 @@ competition 1──N score         (竞赛有多条成绩)
 - POST/PUT 用 `@RequestBody` + `@Valid`，GET 用 `@RequestParam` / `@PathVariable`
 - 分页参数：`page`（默认1）、`size`（默认10），响应使用 `IPage<T>` 格式
 - 响应格式：`{ "code": 200, "message": "操作成功", "data": { ... } }`
+- 批量导入接口：`POST /api/模块名/import`，请求体包含主键 ID 和数据列表
 
 ---
 
@@ -218,9 +235,13 @@ competition 1──N score         (竞赛有多条成绩)
 | 角色 | 枚举值 | 说明 |
 |------|--------|------|
 | 学生 | `STUDENT` | 报名竞赛、查看成绩 |
-| 教师 | `TEACHER` | 管理成绩、审核报名 |
-| 管理员 | `ADMIN` | 系统管理、用户管理 |
-| 竞赛负责人 | `COMPETITION_MANAGER` | 创建管理竞赛、发布公告 |
+| 教师 | `TEACHER` | 录入/修改/删除成绩、批量导入成绩、审核报名 |
+| 管理员 | `ADMIN` | 系统管理、用户管理、发布公告（增删改） |
+| 竞赛负责人 | `COMPETITION_MANAGER` | 创建管理竞赛、查看公告（只读）、查看成绩（只读）、发布成绩通知、管理获奖名单 |
+
+> **成绩管理权限说明：** 成绩的录入、修改、删除、批量导入由**教师**负责；竞赛负责人仅可查看成绩和发布成绩/获奖通知。
+>
+> **公告管理权限说明：** 公告的创建、修改、删除由**管理员**负责；竞赛负责人仅可查看公告。
 
 ### 7.2 认证与权限
 
@@ -273,7 +294,7 @@ DTO 命名：请求 `XxxReq.java`，响应 `XxxVO.java`，查询 `XxxQueryReq.ja
 
 ### 10.2 开发新模块
 
-1. 后端：在 `module/` 下创建完整 5 层结构
+1. 后端：在 `module/` 下创建完整 5 层结构（无表模块可省略 Entity/Mapper）
 2. 前端：在 `views/角色/` 下创建页面，在 `router/index.js` 添加路由，在 `api/` 添加接口
 3. 数据库：在 `init.sql` 追加建表语句，字段风格与现有表一致
 4. 跨组件共享数据：提取到 `src/constants/` 目录
@@ -311,6 +332,6 @@ DTO 命名：请求 `XxxReq.java`，响应 `XxxVO.java`，查询 `XxxQueryReq.ja
 
 **报名状态：** `0 待审核 → 1 已通过 / 2 已拒绝 / 3 已取消`
 
-**通知类型：** `SYSTEM`（系统公告）、`COMPETITION`（竞赛公告）
+**通知类型：** `SYSTEM`（系统公告）、`COMPETITION`（竞赛公告）、`REGISTRATION`（报名相关）
 
 **通知目标角色：** `STUDENT`（学生）、`TEACHER`（教师）、`ALL`（全员）

@@ -28,14 +28,9 @@ const routes = [
       { path: 'manager/competition/edit/:id', component: () => import('@/views/manager/CompetitionForm.vue') },
       { path: 'manager/registrations', component: () => import('@/views/manager/RegistrationList.vue') },
       { path: 'manager/notifications', component: () => import('@/views/manager/NotificationList.vue') },
-      { path: 'manager/notification/create', component: () => import('@/views/manager/NotificationForm.vue') },
-      { path: 'manager/notification/edit/:id', component: () => import('@/views/manager/NotificationForm.vue') },
 
-      // 成绩管理路由
+      // 成绩查看路由
       { path: 'manager/scores', component: () => import('@/views/manager/ScoreList.vue') },
-      { path: 'manager/score/create', component: () => import('@/views/manager/ScoreForm.vue') },
-      { path: 'manager/score/edit/:id', component: () => import('@/views/manager/ScoreForm.vue') },
-      { path: 'manager/score/import', component: () => import('@/views/manager/ScoreImport.vue') },
 
       // 获奖管理路由
       { path: 'manager/awards', component: () => import('@/views/manager/AwardList.vue') },

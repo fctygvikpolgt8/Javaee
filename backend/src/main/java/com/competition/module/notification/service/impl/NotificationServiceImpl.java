@@ -63,7 +63,7 @@ public class NotificationServiceImpl extends ServiceImpl<NotificationMapper, Not
         wrapper.like(StringUtils.hasText(req.getTitle()), Notification::getTitle, req.getTitle())
                 .eq(StringUtils.hasText(req.getType()), Notification::getType, req.getType())
                 .eq(StringUtils.hasText(req.getTargetRole()), Notification::getTargetRole, req.getTargetRole())
-                .orderByDesc(Notification::getCreateTime);
+                .orderByAsc(Notification::getId);
 
         IPage<Notification> pageResult = page(page, wrapper);
 

@@ -2,6 +2,7 @@ package com.competition.module.statistics.service;
 
 import com.competition.module.statistics.dto.AwardStatsVO;
 import com.competition.module.statistics.dto.CompetitionStatsVO;
+import com.competition.module.statistics.dto.DistributionVO;
 import com.competition.module.statistics.dto.PopularCompetitionVO;
 
 import java.util.List;
@@ -32,4 +33,18 @@ public interface StatisticsService {
      * @return 热门竞赛列表
      */
     List<PopularCompetitionVO> getPopularCompetitions(Long managerId, Integer limit);
+
+    /**
+     * 获取竞赛类别分布
+     * @param managerId 负责人ID
+     * @return 类别分布列表
+     */
+    List<DistributionVO> getCategoryDistribution(Long managerId);
+
+    /**
+     * 获取竞赛级别分布
+     * @param managerId 负责人ID
+     * @return 级别分布列表
+     */
+    List<DistributionVO> getLevelDistribution(Long managerId);
 }
